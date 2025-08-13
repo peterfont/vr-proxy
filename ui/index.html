@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VR眼镜网络代理优化工具</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: #1a73e8;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+            margin-bottom: 20px;
+        }
+        
+        h1, h2, h3 {
+            margin: 0;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+        
+        .card h2 {
+            margin-top: 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-box {
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #1a73e8;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+        
+        table th, table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        table th {
+            background-color: #f5f5f5;
+            font-weight: bold;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            margin-right: 5px;
+            border-radius: 5px 5px 0 0;
+        }
+        
+        .tab.active {
+            background-color: #1a73e8;
+            color: white;
+            border: 1px solid #1a73e8;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        .btn:hover {
+            background-color: #0d62d1;
+        }
+        
+        .btn-danger {
+            background-color: #e53935;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c62828;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        .device-status {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-online {
+            background-color: #4caf50;
+        }
+        
+        .status-offline {
+            background-color: #f44336;
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>VR眼镜网络代理优化工具</h1>
+            <p>支持HTTP、HTTPS和UDP代理转发</p>
+        </header>
+        <!-- 在控制面板卡片上方添加 -->
+        <div class="alert alert-primary d-flex align-items-center" role="alert">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-info-circle-fill flex-shrink-0 me-2" viewBox="0 0 16 16">
+            <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+            </svg>
+            <div>
+            无法在VR设备上设置代理? <a href="/vr-setup" class="alert-link">使用VR设备配置向导</a>
+            </div>
+        </div>
+        <div class="tabs">
+            <div class="tab active" data-tab="dashboard">控制面板</div>
+            <div class="tab" data-tab="connections">连接管理</div>
+            <div class="tab" data-tab="settings">设置</div>
+            <div class="tab" data-tab="guide">使用指南</div>
+        </div>
+        
+        <div id="dashboard" class="tab-content active">
+            <div class="card">
+                <h2>代理状态</h2>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">HTTP代理端口</div>
+                        <div class="stat-value" id="http-port">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">HTTPS代理端口</div>
+                        <div class="stat-value" id="https-port">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">UDP代理端口</div>
+                        <div class="stat-value" id="udp-port">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">运行时间</div>
+                        <div class="stat-value" id="uptime">-</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>流量统计</h2>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">HTTP请求</div>
+                        <div class="stat-value" id="http-requests">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">HTTPS请求</div>
+                        <div class="stat-value" id="https-requests">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">UDP包数量</div>
+                        <div class="stat-value" id="udp-packets">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">总流量</div>
+                        <div class="stat-value" id="total-bandwidth">-</div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="traffic-chart"></canvas>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>检测到的VR设备</h2>
+                <table id="vr-devices">
+                    <thead>
+                        <tr>
+                            <th>设备名称</th>
+                            <th>IP地址</th>
+                            <th>类型</th>
+                            <th>状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="4">正在扫描设备...</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <button class="btn" id="scan-devices">重新扫描</button>
+                <div class="card-footer">
+                    <button class="btn btn-primary" id="scan-devices">扫描设备</button>
+                    <button class="btn btn-secondary" id="add-device">手动添加设备</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="connections" class="tab-content">
+            <div class="card">
+                <h2>活跃连接</h2>
+                <div class="tabs">
+                    <div class="tab active" data-tab="http-connections">HTTP/HTTPS</div>
+                    <div class="tab" data-tab="udp-connections">UDP</div>
+                </div>
+                
+                <div id="http-connections" class="tab-content active">
+                    <table id="http-connections-table">
+                        <thead>
+                            <tr>
+                                <th>源地址</th>
+                                <th>目标地址</th>
+                                <th>协议</th>
+                                <th>数据量</th>
+                                <th>持续时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5">无活跃HTTP连接</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div id="udp-connections" class="tab-content">
+                    <table id="udp-connections-table">
+                        <thead>
+                            <tr>
+                                <th>源地址</th>
+                                <th>目标地址</th>
+                                <th>发送数据</th>
+                                <th>接收数据</th>
+                                <th>持续时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5">无活跃UDP连接</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>连接日志</h2>
+                <div style="max-height: 300px; overflow-y: auto;">
+                    <table id="connection-log">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>事件</th>
+                                <th>详情</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="3">无连接日志</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button class="btn" id="clear-log">清除日志</button>
+            </div>
+        </div>
+        
+        <div id="settings" class="tab-content">
+            <div class="card">
+                <h2>代理设置</h2>
+                <form id="proxy-settings">
+                    <div class="form-group">
+                        <label for="http-port-setting">HTTP代理端口</label>
+                        <input type="number" id="http-port-setting" min="1024" max="65535">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="https-port-setting">HTTPS代理端口</label>
+                        <input type="number" id="https-port-setting" min="1024" max="65535">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="udp-port-setting">UDP代理端口</label>
+                        <input type="number" id="udp-port-setting" min="1024" max="65535">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="log-level">日志级别</label>
+                        <select id="log-level">
+                            <option value="debug">调试</option>
+                            <option value="info">信息</option>
+                            <option value="warn">警告</option>
+                            <option value="error">错误</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn">保存设置</button>
+                    <button type="button" class="btn btn-danger" id="restart-proxy">重启代理服务</button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h2>优化设置</h2>
+                <form id="optimization-settings">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="latency-optimization">
+                            启用低延迟优化
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="bandwidth-optimization">
+                            启用带宽优化
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="connection-pool">连接池大小</label>
+                        <input type="number" id="connection-pool" min="1" max="100">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="tcp-keepalive">
+                            启用TCP保活
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="udp-timeout">UDP连接超时 (毫秒)</label>
+                        <input type="number" id="udp-timeout" min="1000" step="1000">
+                    </div>
+                    
+                    <button type="submit" class="btn">保存优化设置</button>
+                </form>
+            </div>
+        </div>
+        
+        <div id="guide" class="tab-content">
+            <div class="card">
+                <h2>使用指南</h2>
+                <h3>VR设备配置</h3>
+                <p>在您的VR设备上，请按照以下步骤配置代理:</p>
+                <ol>
+                    <li>打开VR设备的设置菜单</li>
+                    <li>找到网络或Wi-Fi设置</li>
+                    <li>找到代理服务器选项（通常在高级设置中）</li>
+                    <li>选择"手动"配置选项</li>
+                    <li>输入主机 IP: <span id="proxy-host">-</span></li>
+                    <li>输入端口: <span id="proxy-port">-</span></li>
+                    <li>保存设置并测试连接</li>
+                </ol>
+                
+                <h3>UDP应用配置</h3>
+                <p>对于需要使用UDP的应用程序:</p>
+                <ol>
+                    <li>在应用程序中找到网络或服务器设置</li>
+                    <li>启用"UDP代理"选项（如果有）</li>
+                    <li>输入UDP代理IP: <span id="udp-proxy-host">-</span></li>
+                    <li>输入UDP代理端口: <span id="udp-proxy-port">-</span></li>
+                </ol>
+                
+                <h3>特殊应用说明</h3>
+                <p>对于某些特定应用程序，可能需要额外配置:</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>应用</th>
+                            <th>配置说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>VRChat</td>
+                            <td>通过设置-&gt;网络-&gt;高级设置中配置代理选项</td>
+                        </tr>
+                        <tr>
+                            <td>社交应用</td>
+                            <td>需要在内置浏览器设置中单独配置</td>
+                        </tr>
+                        <tr>
+                            <td>流式视频应用</td>
+                            <td>可能需要在应用程序层面配置DNS服务器</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h3>故障排除</h3>
+                <p>如果遇到连接问题，请尝试以下方法:</p>
+                <ul>
+                    <li>确保VR设备和运行代理服务的电脑在同一网络中</li>
+                    <li>检查防火墙是否允许相应端口的通信</li>
+                    <li>重启代理服务和VR设备</li>
+                    <li>检查网络日志了解详细错误信息</li>
+                </ul>
+            </div>
+        </div>
+        
+        <footer>
+            VR眼镜网络代理优化工具 &copy; 2023
+        </footer>
+    </div>
+        <!-- 添加设备的模态框 -->
+        <div class="modal" id="add-device-modal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">手动添加VR设备</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="add-device-form">
+                            <div class="mb-3">
+                                <label for="device-name" class="form-label">设备名称</label>
+                                <input type="text" class="form-control" id="device-name" placeholder="例如: Oculus Quest 2">
+                            </div>
+                            <div class="mb-3">
+                                <label for="device-ip" class="form-label">IP地址</label>
+                                <input type="text" class="form-control" id="device-ip" placeholder="例如: 192.168.1.100" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="device-type" class="form-label">设备类型</label>
+                                <select class="form-select" id="device-type">
+                                    <option value="Oculus Quest">Oculus Quest</option>
+                                    <option value="Oculus Quest 2">Oculus Quest 2</option>
+                                    <option value="Oculus Rift">Oculus Rift</option>
+                                    <option value="HTC Vive">HTC Vive</option>
+                                    <option value="PSVR">PlayStation VR</option>
+                                    <option value="Other">其他VR设备</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                        <button type="button" class="btn btn-primary" id="save-device">保存设备</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- 在现有设置区域添加上游代理配置 -->
+<div class="card mt-4">
+    <div class="card-header">
+      <h5>上游代理设置</h5>
+    </div>
+    <div class="card-body">
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" id="upstream-enabled" checked>
+        <label class="form-check-label" for="upstream-enabled">使用上游代理</label>
+      </div>
+      
+      <div id="upstream-settings">
+        <div class="row mb-3">
+          <label for="upstream-protocol" class="col-sm-3 col-form-label">代理协议</label>
+          <div class="col-sm-9">
+            <select class="form-select" id="upstream-protocol">
+              <option value="socks5">SOCKS5 (Shadowsocks)</option>
+              <option value="http">HTTP</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="row mb-3">
+          <label for="upstream-host" class="col-sm-3 col-form-label">代理主机</label>
+          <div class="col-sm-9">
+            <input type="text" class="form-control" id="upstream-host" value="127.0.0.1">
+          </div>
+        </div>
+        
+        <div class="row mb-3">
+          <label for="upstream-port" class="col-sm-3 col-form-label">代理端口</label>
+          <div class="col-sm-9">
+            <input type="number" class="form-control" id="upstream-port" value="1080">
+          </div>
+        </div>
+        
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="upstream-udp-enabled" checked>
+          <label class="form-check-label" for="upstream-udp-enabled">UDP转发 (如果Shadowsocks支持)</label>
+        </div>
+        
+        <div class="alert alert-info">
+          <strong>提示:</strong> 如果您使用Shadowsocks，请确保它已在本地运行，并且端口配置正确。
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <button class="btn btn-primary" id="save-upstream">保存上游代理设置</button>
+    </div>
+  </div>
+  
+  <!-- 添加相应的JavaScript代码 -->
+  <script>
+    // 加载上游代理设置
+    async function loadUpstreamConfig() {
+      try {
+        const response = await fetch('/api/upstream-config');
+        const config = await response.json();
+        
+        if (config && config.upstreamProxy) {
+          document.getElementById('upstream-enabled').checked = config.upstreamProxy.enabled;
+          
+          if (config.upstreamProxy.http) {
+            document.getElementById('upstream-protocol').value = config.upstreamProxy.http.protocol || 'socks5';
+            document.getElementById('upstream-host').value = config.upstreamProxy.http.host || '127.0.0.1';
+            document.getElementById('upstream-port').value = config.upstreamProxy.http.port || 1080;
+          }
+          
+          if (config.upstreamProxy.udp) {
+            document.getElementById('upstream-udp-enabled').checked = config.upstreamProxy.udp.enabled;
+          }
+          
+          // 根据启用状态更新UI
+          toggleUpstreamFields(config.upstreamProxy.enabled);
+        }
+      } catch (error) {
+        console.error('加载上游代理配置失败:', error);
+      }
+    }
+    
+    // 切换上游代理设置字段
+    function toggleUpstreamFields(enabled) {
+      const fields = document.getElementById('upstream-settings');
+      fields.style.display = enabled ? 'block' : 'none';
+    }
+    
+    // 保存上游代理设置
+    document.getElementById('save-upstream').addEventListener('click', async function() {
+      const enabled = document.getElementById('upstream-enabled').checked;
+      const protocol = document.getElementById('upstream-protocol').value;
+      const host = document.getElementById('upstream-host').value;
+      const port = parseInt(document.getElementById('upstream-port').value);
+      const udpEnabled = document.getElementById('upstream-udp-enabled').checked;
+      
+      // 验证输入
+      if (enabled && (!host || !port)) {
+        alert('请输入有效的代理主机和端口');
+        return;
+      }
+      
+      try {
+        const response = await fetch('/api/upstream-config', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            upstreamProxy: {
+              enabled,
+              http: {
+                host,
+                port,
+                protocol
+              },
+              https: {
+                host,
+                port,
+                protocol
+              },
+              udp: {
+                enabled: udpEnabled,
+                host,
+                port,
+                protocol
+              }
+            }
+          })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('上游代理设置已保存，代理服务将重启以应用新设置。');
+          // 重新加载页面或刷新状态
+          setTimeout(() => {
+            location.reload();
+          }, 2000);
+        } else {
+          alert(`保存失败: ${result.error}`);
+        }
+      } catch (error) {
+        console.error('保存上游代理设置失败:', error);
+        alert(`保存失败: ${error.message}`);
+      }
+    });
+    
+    // 监听上游代理启用/禁用切换
+    document.getElementById('upstream-enabled').addEventListener('change', function() {
+      toggleUpstreamFields(this.checked);
+    });
+    
+    // 页面加载时加载上游代理配置
+    document.addEventListener('DOMContentLoaded', loadUpstreamConfig);
+  </script>
+     <!-- 先添加Bootstrap的JavaScript库 -->
+     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+     <!-- 然后是Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // DOM元素
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        // 标签页切换
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                const tabContent = document.getElementById(tabId);
+                
+                // 移除所有标签页的active类
+                tabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(tc => tc.classList.remove('active'));
+                
+                // 添加active类到当前标签页
+                tab.classList.add('active');
+                if (tabContent) {
+                    tabContent.classList.add('active');
+                }
+            });
+        });
+        
+        // 获取状态数据
+        async function fetchStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                updateDashboard(data);
+                updateConnections(data);
+                
+                // 每5秒刷新一次
+                setTimeout(fetchStatus, 5000);
+            } catch (error) {
+                console.error('获取状态出错:', error);
+                setTimeout(fetchStatus, 10000); // 错误后延长刷新时间
+            }
+        }
+        
+        // 更新控制面板
+        function updateDashboard(data) {
+            // 代理状态
+            document.getElementById('http-port').textContent = data.httpPort || '-';
+            document.getElementById('https-port').textContent = data.httpsPort || '-';
+            document.getElementById('udp-port').textContent = data.udpPort || '-';
+            document.getElementById('uptime').textContent = formatDuration(data.http?.uptime || 0);
+            
+            // 流量统计
+            document.getElementById('http-requests').textContent = data.http?.httpRequests || 0;
+            document.getElementById('https-requests').textContent = data.http?.httpsRequests || 0;
+            document.getElementById('udp-packets').textContent = 
+                (data.udp?.packetsReceived || 0) + (data.udp?.packetsSent || 0);
+            document.getElementById('total-bandwidth').textContent = 
+                formatBytes(data.http?.bandwidthUsed || 0 + data.udp?.bandwidthUsed || 0);
+            
+            // VR设备
+            const devicesTable = document.getElementById('vr-devices').querySelector('tbody');
+            if (data.vrDevices && data.vrDevices.length > 0) {
+                devicesTable.innerHTML = '';
+                data.vrDevices.forEach(device => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${device.name}</td>
+                        <td>${device.ip}</td>
+                        <td>${device.type}</td>
+                        <td><span class="device-status status-online"></span>在线</td>
+                    `;
+                    devicesTable.appendChild(row);
+                });
+            } else {
+                devicesTable.innerHTML = '<tr><td colspan="4">未检测到VR设备</td></tr>';
+            }
+            
+            // 更新使用指南中的代理地址
+            document.getElementById('proxy-host').textContent = window.location.hostname;
+            document.getElementById('proxy-port').textContent = data.httpPort || '8080';
+            document.getElementById('udp-proxy-host').textContent = window.location.hostname;
+            document.getElementById('udp-proxy-port').textContent = data.udpPort || '8200';
+        }
+        
+        // 更新连接信息
+        function updateConnections(data) {
+            // HTTP连接表
+            const httpTable = document.getElementById('http-connections-table').querySelector('tbody');
+            
+            // UDP连接表
+            const udpTable = document.getElementById('udp-connections-table').querySelector('tbody');
+            if (data.udp?.clients && data.udp.clients.length > 0) {
+                udpTable.innerHTML = '';
+                data.udp.clients.forEach(client => {
+                    const row = document.createElement('tr');
+                    const duration = Math.floor((Date.now() - client.createdAt) / 1000);
+                    row.innerHTML = `
+                        <td>${client.ip}:${client.port}</td>
+                        <td>${client.target}</td>
+                        <td>${formatBytes(client.bytesIn)}</td>
+                        <td>${formatBytes(client.bytesOut)}</td>
+                        <td>${formatDuration(duration * 1000)}</td>
+                    `;
+                    udpTable.appendChild(row);
+                });
+            } else {
+                udpTable.innerHTML = '<tr><td colspan="5">无活跃UDP连接</td></tr>';
+            }
+        }
+        
+        // 获取配置
+        async function fetchConfig() {
+            try {
+                const response = await fetch('/api/config');
+                const config = await response.json();
+                updateSettingsForm(config);
+            } catch (error) {
+                console.error('获取配置出错:', error);
+            }
+        }
+        
+        // 更新设置表单
+        function updateSettingsForm(config) {
+            document.getElementById('http-port-setting').value = config.httpPort || 8080;
+            document.getElementById('https-port-setting').value = config.httpsPort || 8443;
+            document.getElementById('udp-port-setting').value = config.udpPort || 8200;
+            document.getElementById('log-level').value = config.logLevel || 'info';
+            
+            // 优化设置
+            document.getElementById('latency-optimization').checked = 
+                config.optimization?.enableLatencyOptimization || false;
+            document.getElementById('bandwidth-optimization').checked = 
+                config.optimization?.enableBandwidthOptimization || false;
+            document.getElementById('connection-pool').value = 
+                config.optimization?.connectionPoolSize || 10;
+            document.getElementById('tcp-keepalive').checked = 
+                config.optimization?.tcpKeepAlive || false;
+            document.getElementById('udp-timeout').value = 
+                config.optimization?.udpTimeout || 60000;
+        }
+        
+        // 保存代理设置
+        document.getElementById('proxy-settings').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const config = {
+                httpPort: parseInt(document.getElementById('http-port-setting').value),
+                httpsPort: parseInt(document.getElementById('https-port-setting').value),
+                udpPort: parseInt(document.getElementById('udp-port-setting').value),
+                logLevel: document.getElementById('log-level').value
+            };
+            
+            try {
+                const response = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(config)
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('设置已保存，请重启代理服务以应用更改');
+                } else {
+                    alert('保存设置失败');
+                }
+            } catch (error) {
+                console.error('保存设置出错:', error);
+                alert('保存设置出错: ' + error.message);
+            }
+        });
+        
+        // 保存优化设置
+        document.getElementById('optimization-settings').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const optimization = {
+                enableLatencyOptimization: document.getElementById('latency-optimization').checked,
+                enableBandwidthOptimization: document.getElementById('bandwidth-optimization').checked,
+                connectionPoolSize: parseInt(document.getElementById('connection-pool').value),
+                tcpKeepAlive: document.getElementById('tcp-keepalive').checked,
+                udpTimeout: parseInt(document.getElementById('udp-timeout').value)
+            };
+            
+            try {
+                const response = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ optimization })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('优化设置已保存');
+                } else {
+                    alert('保存优化设置失败');
+                }
+            } catch (error) {
+                console.error('保存优化设置出错:', error);
+                alert('保存优化设置出错: ' + error.message);
+            }
+        });
+        
+        // 重新扫描设备功能部分修复
+        document.getElementById('scan-devices').addEventListener('click', async () => {
+            const button = document.getElementById('scan-devices');
+            const originalText = button.textContent;
+            
+            button.disabled = true;
+            button.textContent = '正在扫描...';
+            
+            try {
+                const response = await fetch('/api/scan-devices');
+                const data = await response.json();
+                
+                if (data.success) {
+                    // 更新设备表格
+                    const devicesTable = document.getElementById('vr-devices').querySelector('tbody');
+                    
+                    if (data.devices && data.devices.length > 0) {
+                        devicesTable.innerHTML = '';
+                        data.devices.forEach(device => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${device.name || '未知设备'}</td>
+                                <td>${device.ip}</td>
+                                <td>${device.type || '未知'}</td>
+                                <td><span class="device-status status-online"></span>在线</td>
+                            `;
+                            devicesTable.appendChild(row);
+                        });
+                    } else {
+                        devicesTable.innerHTML = '<tr><td colspan="4">未检测到VR设备</td></tr>';
+                    }
+                } else {
+                    alert(`扫描失败: ${data.error || '未知错误'}`);
+                }
+            } catch (error) {
+                console.error('扫描设备出错:', error);
+                alert('扫描设备出错: ' + error.message);
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        });
+        
+        // 清除日志
+        document.getElementById('clear-log').addEventListener('click', () => {
+            document.getElementById('connection-log').querySelector('tbody').innerHTML = 
+                '<tr><td colspan="3">无连接日志</td></tr>';
+        });
+        
+        // 重启代理服务功能修复
+        document.getElementById('restart-proxy').addEventListener('click', async () => {
+            if (confirm('确定要重启代理服务吗？所有活动连接将被断开。')) {
+                const button = document.getElementById('restart-proxy');
+                const originalText = button.textContent;
+                
+                button.disabled = true;
+                button.textContent = '正在重启...';
+                
+                try {
+                    const response = await fetch('/api/restart', { 
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({}) // 发送空对象
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        alert('代理服务正在重启，页面将在5秒后刷新');
+                        // 设置倒计时，显示在按钮文本中
+                        let countdown = 5;
+                        const countdownInterval = setInterval(() => {
+                            countdown--;
+                            button.textContent = `重启中... ${countdown}s`;
+                            
+                            if (countdown <= 0) {
+                                clearInterval(countdownInterval);
+                                window.location.reload();
+                            }
+                        }, 1000);
+                    } else {
+                        alert('重启失败: ' + (result.error || '未知错误'));
+                        button.disabled = false;
+                        button.textContent = originalText;
+                    }
+                } catch (error) {
+                    console.error('重启代理服务出错:', error);
+                    alert('重启出错: ' + error.message);
+                    button.disabled = false;
+                    button.textContent = originalText;
+                }
+            }
+        });
+        
+        // 工具函数 - 格式化字节数
+        function formatBytes(bytes, decimals = 2) {
+            if (bytes === 0) return '0 B';
+            
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+            
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+        
+        // 工具函数 - 格式化持续时间
+        function formatDuration(ms) {
+            const seconds = Math.floor(ms / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const hours = Math.floor(minutes / 60);
+            const days = Math.floor(hours / 24);
+            
+            if (days > 0) {
+                return `${days}天 ${hours % 24}小时`;
+            } else if (hours > 0) {
+                return `${hours}小时 ${minutes % 60}分钟`;
+            } else if (minutes > 0) {
+                return `${minutes}分钟 ${seconds % 60}秒`;
+            } else {
+                return `${seconds}秒`;
+            }
+        }
+        
+        // 流量图表
+        let trafficChart = null;
+        function initTrafficChart() {
+            const ctx = document.getElementById('traffic-chart').getContext('2d');
+            
+            trafficChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'HTTP流量',
+                            data: [],
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'UDP流量',
+                            data: [],
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: '流量 (bytes)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + 
+                                        formatBytes(context.raw);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 更新流量图表
+        let httpLastValue = 0;
+        let udpLastValue = 0;
+        let timeLabels = [];
+        
+        function updateTrafficChart(data) {
+            if (!trafficChart) {
+                initTrafficChart();
+            }
+            
+            const now = new Date();
+            const timeStr = now.getHours() + ':' + 
+                (now.getMinutes() < 10 ? '0' : '') + now.getMinutes() + ':' + 
+                (now.getSeconds() < 10 ? '0' : '') + now.getSeconds();
+            
+            // 保持最近10个数据点
+            if (timeLabels.length > 9) {
+                timeLabels.shift();
+                trafficChart.data.datasets[0].data.shift();
+                trafficChart.data.datasets[1].data.shift();
+            }
+            
+            timeLabels.push(timeStr);
+            trafficChart.data.labels = timeLabels;
+            
+            // 计算增量值
+            const httpCurrent = data.http?.bandwidthUsed || 0;
+            const udpCurrent = data.udp?.bandwidthUsed || 0;
+            
+            let httpDelta = httpCurrent - httpLastValue;
+            let udpDelta = udpCurrent - udpLastValue;
+            
+            // 处理重启情况
+            if (httpDelta < 0) httpDelta = httpCurrent;
+            if (udpDelta < 0) udpDelta = udpCurrent;
+            
+            trafficChart.data.datasets[0].data.push(httpDelta);
+            trafficChart.data.datasets[1].data.push(udpDelta);
+            
+            trafficChart.update();
+            
+            // 更新上次值
+            httpLastValue = httpCurrent;
+            udpLastValue = udpCurrent;
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 获取初始状态和配置
+            fetchStatus();
+            fetchConfig();
+            
+            // 内部标签页
+            document.querySelectorAll('.tabs .tab').forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    // 检查是否有父级标签内容
+                    const parentContent = e.target.closest('.tab-content');
+                    if (!parentContent) return;
+                    
+                    const tabId = e.target.getAttribute('data-tab');
+                    const tabContents = parentContent.querySelectorAll('.tab-content');
+                    
+                    // 仅切换当前父内容中的标签
+                    parentContent.querySelectorAll('.tab').forEach(t => {
+                        t.classList.remove('active');
+                    });
+                    
+                    tabContents.forEach(tc => {
+                        tc.classList.remove('active');
+                    });
+                    
+                    e.target.classList.add('active');
+                    const targetContent = parentContent.querySelector(`#${tabId}`);
+                    if (targetContent) {
+                        targetContent.classList.add('active');
+                    }
+                    
+                    e.stopPropagation(); // 防止事件冒泡到父级标签
+                });
+            });
+        });
+    </script>
+
+
+
+    <!-- 添加对应的JavaScript -->
+    <script>
+        // 手动添加设备
+        document.getElementById('add-device').addEventListener('click', () => {
+            // 使用Bootstrap的Modal
+            const modal = new bootstrap.Modal(document.getElementById('add-device-modal'));
+            modal.show();
+        });
+        
+        // 保存手动添加的设备
+        document.getElementById('save-device').addEventListener('click', async () => {
+            const name = document.getElementById('device-name').value || '未命名设备';
+            const ip = document.getElementById('device-ip').value;
+            const type = document.getElementById('device-type').value;
+            
+            if (!ip || !ip.match(/^\d+\.\d+\.\d+\.\d+$/)) {
+                alert('请输入有效的IP地址');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/add-device', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, ip, type })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('设备添加成功');
+                    // 关闭模态框
+                    bootstrap.Modal.getInstance(document.getElementById('add-device-modal')).hide();
+                    // 刷新设备列表
+                    fetchStatus();
+                } else {
+                    alert(`添加失败: ${result.error}`);
+                }
+            } catch (error) {
+                console.error('添加设备出错:', error);
+                alert('添加设备失败: ' + error.message);
+            }
+        });
+    </script>
+
+<!-- 添加到页面适当位置 -->
+<div class="card mt-4">
+  <div class="card-header">
+    <h5>UDP代理测试工具</h5>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <div class="input-group">
+          <span class="input-group-text">模拟客户端IP</span>
+          <input type="text" class="form-control" id="test-client-ip" placeholder="自动检测" disabled>
+        </div>
+      </div>
+      <div class="col-md-6 mb-3">
+        <div class="input-group">
+          <span class="input-group-text">模拟VR服务器</span>
+          <select class="form-select" id="test-server-type">
+            <option value="oculus">Oculus服务器 (157.240.8.35:3478)</option>
+            <option value="stun">STUN服务器 (Google, 19302)</option>
+            <option value="custom">自定义服务器</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row" id="custom-server-row" style="display: none;">
+      <div class="col-md-6 mb-3">
+        <div class="input-group">
+          <span class="input-group-text">自定义IP</span>
+          <input type="text" class="form-control" id="custom-server-ip" placeholder="例如: 8.8.8.8">
+        </div>
+      </div>
+      <div class="col-md-6 mb-3">
+        <div class="input-group">
+          <span class="input-group-text">自定义端口</span>
+          <input type="number" class="form-control" id="custom-server-port" placeholder="例如: 53" value="53">
+        </div>
+      </div>
+    </div>
+    
+    <div class="row">
+      <div class="col-12 mb-3">
+        <div class="input-group">
+          <span class="input-group-text">数据包类型</span>
+          <select class="form-select" id="test-packet-type">
+            <option value="standard">标准格式 (目标+数据)</option>
+            <option value="oculus">Oculus协议</option>
+            <option value="stun">STUN协议</option>
+            <option value="raw">原始数据</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <div class="alert alert-info">
+      此工具将发送测试数据包到UDP代理服务器，模拟VR设备行为，测试代理功能是否正常。
+    </div>
+    
+    <div class="d-grid gap-2">
+      <button class="btn btn-primary" id="run-udp-test">运行UDP测试</button>
+    </div>
+    
+    <div class="mt-3">
+      <div class="card">
+        <div class="card-header">测试结果</div>
+        <div class="card-body">
+          <pre id="test-results" style="max-height: 200px; overflow-y: auto; background: #f8f9fa; padding: 10px;">等待测试...</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 显示/隐藏自定义服务器设置
+  document.getElementById('test-server-type').addEventListener('change', function() {
+    document.getElementById('custom-server-row').style.display = 
+      this.value === 'custom' ? 'flex' : 'none';
+  });
+  
+  // 运行UDP测试
+  document.getElementById('run-udp-test').addEventListener('click', async function() {
+    const resultArea = document.getElementById('test-results');
+    const button = this;
+    
+    button.disabled = true;
+    resultArea.textContent = '正在测试...';
+    
+    try {
+      // 获取测试参数
+      const serverType = document.getElementById('test-server-type').value;
+      const packetType = document.getElementById('test-packet-type').value;
+      
+      let targetIp, targetPort;
+      
+      if (serverType === 'oculus') {
+        targetIp = '157.240.8.35';
+        targetPort = 3478;
+      } else if (serverType === 'stun') {
+        targetIp = '142.250.186.95';
+        targetPort = 19302;
+      } else if (serverType === 'custom') {
+        targetIp = document.getElementById('custom-server-ip').value;
+        targetPort = parseInt(document.getElementById('custom-server-port').value);
+        
+        if (!targetIp || !targetPort) {
+          throw new Error('请输入有效的自定义服务器IP和端口');
+        }
+      }
+      
+      // 获取UDP代理信息
+      const statusResponse = await fetch('/api/status');
+      const statusData = await statusResponse.json();
+      const udpPort = statusData.udpPort;
+      
+      // 执行测试
+      const testResponse = await fetch('/api/test-udp', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          targetIp,
+          targetPort,
+          packetType,
+          udpPort
+        })
+      });
+      
+      const testData = await testResponse.json();
+      
+      if (testData.success) {
+        resultArea.textContent = `测试成功!\n\n${JSON.stringify(testData.result, null, 2)}`;
+        resultArea.className = 'text-success';
+      } else {
+        resultArea.textContent = `测试失败: ${testData.error}\n\n${JSON.stringify(testData.details || {}, null, 2)}`;
+        resultArea.className = 'text-danger';
+      }
+    } catch (error) {
+      resultArea.textContent = `测试出错: ${error.message}`;
+      resultArea.className = 'text-danger';
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
