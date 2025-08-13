@@ -10,16 +10,38 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "build": "pkg . --out-path=dist",
-    "generate-cert": "bash certs/generate-cert.sh"
+    "build:win": "pkg . --targets node16-win-x64 --out-path=dist",
+    "build:mac": "pkg . --targets node16-macos-x64 --out-path=dist",
+    "build:linux": "pkg . --targets node16-linux-x64 --out-path=dist",
+    "generate-cert": "bash certs/generate-cert.sh",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "echo \"Linting not configured yet\"",
+    "clean": "rm -rf dist build",
+    "prepack": "npm run clean && npm run build"
   },
   "keywords": [
     "vr",
     "proxy",
     "udp",
-    "network"
+    "network",
+    "gaming",
+    "streaming",
+    "low-latency",
+    "network-optimization"
   ],
-  "author": "",
+  "author": "peterfont",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/peterfont/vr-proxy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/peterfont/vr-proxy/issues"
+  },
+  "homepage": "https://github.com/peterfont/vr-proxy#readme",
+  "engines": {
+    "node": ">=16.0.0"
+  },
   "dependencies": {
     "body-parser": "^1.20.0",
     "chalk": "^4.1.2",
